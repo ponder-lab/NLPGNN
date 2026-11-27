@@ -263,6 +263,7 @@ class HieAttention(tf.keras.layers.Layer):
             initializer=self.U_initializer,
         )
 
+    @tf.function(input_signature=[tf.TensorSpec(shape=(64, 128, 100), dtype=tf.float32)])
     def call(self, encoder_output):  # [batch,sequence_len,feats_dim]
         if self.hidden_size != encoder_output.shape[-1]:
             raise ValueError("Dim of {} and {} must equal".format("hidden_size", "encode_input"))
@@ -410,6 +411,7 @@ class GPTAttention(tf.keras.layers.Layer):
         m = i > j - ns + nd
         return tf.cast(m, dtype)
 
+    @tf.function(input_signature=[tf.TensorSpec(shape=(None, None, None, None), dtype=tf.float32)])
     def softmax(self, x, axis=-1):
         x = x - tf.reduce_max(x, axis=axis, keepdims=True)
         ex = tf.exp(x)
@@ -456,7 +458,7 @@ class GPTAttention(tf.keras.layers.Layer):
         distance_b = tf.reshape(distance_b, [1, 1, from_length, to_length])
         distance = distance * distance_b - 1e10 * (1 - distance_b)
 
-        attention_probs = self.softmax(distance, axis=-1)
+        attention_probs = self.softmax(distance)
         attention_probs = self.drop_out(attention_probs, training=is_training)
 
         context_layer = tf.linalg.matmul(attention_probs, v)
