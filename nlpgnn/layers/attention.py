@@ -411,7 +411,7 @@ class GPTAttention(tf.keras.layers.Layer):
         m = i > j - ns + nd
         return tf.cast(m, dtype)
 
-    @tf.function
+    @tf.function(reduce_retracing=True)
     def softmax(self, x, axis=-1):
         x = x - tf.reduce_max(x, axis=axis, keepdims=True)
         ex = tf.exp(x)
@@ -458,7 +458,7 @@ class GPTAttention(tf.keras.layers.Layer):
         distance_b = tf.reshape(distance_b, [1, 1, from_length, to_length])
         distance = distance * distance_b - 1e10 * (1 - distance_b)
 
-        attention_probs = self.softmax(distance, axis=-1)
+        attention_probs = self.softmax(distance)
         attention_probs = self.drop_out(attention_probs, training=is_training)
 
         context_layer = tf.linalg.matmul(attention_probs, v)
