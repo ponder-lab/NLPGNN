@@ -137,7 +137,7 @@ class DenseLayer2d(tf.keras.layers.Layer):
             initializer=tf.zeros_initializer)
         self.built = True
 
-    @tf.function
+    @tf.function(input_signature=[tf.TensorSpec(shape=(None, None, None), dtype=tf.float32)])
     def call(self, input_tensor):
         if self.use_einsum:
             ret = tf.einsum("BFH,HO->BFO", input_tensor, self.w)
