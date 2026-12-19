@@ -53,7 +53,7 @@ class DenseLayer3d(tf.keras.layers.Layer):
         )
         self.built = True
 
-    @tf.function
+    @tf.function(input_signature=[tf.TensorSpec(shape=(None, None, None), dtype=tf.float32)])
     def call(self, input_tensor):
         w = tf.reshape(self.w, [self.hidden_size, self.num_attention_heads, self.head_size])
         b = tf.reshape(self.b, [self.num_attention_heads, self.head_size])
@@ -95,7 +95,7 @@ class DenseLayer3dProj(tf.keras.layers.Layer):
             name="bias", shape=[self.hidden_size], initializer=tf.zeros_initializer)
         self.built = True
 
-    @tf.function
+    @tf.function(input_signature=[tf.TensorSpec(shape=(None, None, None, None), dtype=tf.float32)])
     def call(self, input_tensor):
         w = tf.reshape(self.w, [self.num_attention_heads, self.head_size,
                                 self.hidden_size])

@@ -37,7 +37,7 @@ class WDEmbedding(tf.keras.layers.Layer):
         )
         self.built = True
 
-    @tf.function
+    @tf.function(input_signature=[tf.TensorSpec(shape=(None, None), dtype=tf.int32)])
     def call(self, input_ids):
         if input_ids.shape.ndims == 2:
             input_ids = tf.expand_dims(input_ids, axis=[-1])
