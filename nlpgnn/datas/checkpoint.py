@@ -116,17 +116,25 @@ class LoadCheckpoint(object):
                 elif filename.endswith('gz'):
                     self.ungz(filename)
         if model in ["gpt2", "gpt"]:
-            for filename in self.all_files:
-                self.url = "https://openaipublic.blob.core.windows.net/gpt-2/models/" + self.gpt_size + "/" + filename
-                # if not os.path.exists(self.gpt_base_dir):
-                self.size = self.getsize(self.url)
-                if os.path.exists(os.path.join(self.gpt_base_dir, filename)):
-                    if os.path.getsize(os.path.join(self.gpt_base_dir, filename)) != self.size:
+            # Reuse a checkpoint that is already downloaded. Querying each file's size from
+            # the remote on every run makes the model unusable without the network: a
+            # failed query exits with status 0 and no output, and a remote file that
+            # changed size is fetched again over the copy already present.
+            if all(os.path.exists(os.path.join(self.gpt_base_dir, filename))
+                   for filename in self.all_files):
+                self.size = None
+            else:
+                for filename in self.all_files:
+                    self.url = "https://openaipublic.blob.core.windows.net/gpt-2/models/" + self.gpt_size + "/" + filename
+                    # if not os.path.exists(self.gpt_base_dir):
+                    self.size = self.getsize(self.url)
+                    if os.path.exists(os.path.join(self.gpt_base_dir, filename)):
+                        if os.path.getsize(os.path.join(self.gpt_base_dir, filename)) != self.size:
+                            print("\nFetching {} .....".format(filename))
+                            self.download(self.url, os.path.join(self.gpt_base_dir, filename), self.size)
+                    else:
                         print("\nFetching {} .....".format(filename))
                         self.download(self.url, os.path.join(self.gpt_base_dir, filename), self.size)
-                else:
-                    print("\nFetching {} .....".format(filename))
-                    self.download(self.url, os.path.join(self.gpt_base_dir, filename), self.size)
 
     def getsize(self, url):
         try:
